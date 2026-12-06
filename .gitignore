@@ -1,0 +1,24 @@
+# Secrets
+.streamlit/secrets.toml
+.env
+
+# Confidential input and large local data (remove a line to commit that file)
+product.txt
+patents.csv
+
+# Pipeline caches and scratch work
+cache*.json
+scratch/
+__pycache__/
+*.pyc
+
+# Evaluation spreadsheets
+*.xlsx
+
+cache.json
+
+
+.env
+
+disagreements.csv
+shortlist_elements.csv

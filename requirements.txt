@@ -1,0 +1,5 @@
+# Dashboard (this is what Streamlit Community Cloud installs)
+streamlit
+pandas
+sqlalchemy
+psycopg2-binary
