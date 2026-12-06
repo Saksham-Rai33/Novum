@@ -61,6 +61,21 @@ def load_product() -> str:
     return str(stored.iat[0, 0]) if not stored.empty else ""
 
 
+def redacted_reason(exc: Exception) -> str:
+    """First line of the driver's message with host, user, password, database and IPs masked."""
+    message = str(getattr(exc, "orig", exc)).strip().splitlines()[0][:300] if str(exc).strip() else ""
+    try:
+        from sqlalchemy.engine import make_url
+
+        parts = make_url(database_url())
+        secrets = [parts.password, parts.host, parts.username, parts.database]
+    except Exception:
+        secrets = []
+    for secret in sorted((s for s in secrets if s and len(s) >= 3), key=len, reverse=True):
+        message = message.replace(secret, "***")
+    return re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b|[0-9a-f:]{8,}", "***", message)
+
+
 def normalize(value: str) -> str:
     return " ".join(str(value).lower().split()).strip(' ."\'')
 
@@ -84,6 +99,9 @@ except SQLAlchemyError as exc:
         f"Could not read the results tables ({type(exc).__name__}). Check that the database is reachable. If it is, run `python run_pipeline.py` and then `python sync_to_cloud.py` to build and publish them.",
         icon=":material/error:",
     )
+    reason = redacted_reason(exc)
+    if reason:
+        st.caption(f"Database said: {md_escape(reason)}")
     st.stop()
 
 if risk.empty:
